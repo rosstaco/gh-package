@@ -44,17 +44,17 @@ func handleMCPCommand(args []string) error {
 	// Build Docker run command for MCP with standard MCP flags
 	cmdArgs := []string{
 		"run",
-		"--rm",      // Remove container after exit
-		"-i",        // Keep STDIN open
-		"--init",    // Use init process
+		"--rm",             // Remove container after exit
+		"-i",               // Keep STDIN open
+		"--init",           // Use init process
 		"--pull", "always", // Always pull latest image
 	}
-	
-	// Add user-provided arguments
-	cmdArgs = append(cmdArgs, userArgs...)
-	
+
 	// Add the image
 	cmdArgs = append(cmdArgs, image)
+
+	// Add user-provided arguments
+	cmdArgs = append(cmdArgs, userArgs...)
 
 	// Execute Docker with proper stdio handling
 	cmd := exec.Command("docker", cmdArgs...)
@@ -65,17 +65,17 @@ func handleMCPCommand(args []string) error {
 	if err := cmd.Run(); err != nil {
 		if exitErr, ok := err.(*exec.ExitError); ok {
 			exitCode := exitErr.ExitCode()
-			
+
 			// In stdio mode, exit immediately without interactive recovery
 			if isStdio {
 				os.Exit(exitCode)
 			}
-			
+
 			// In interactive mode, try recovery
 			if err := handleDockerFailure(exitCode); err != nil {
 				os.Exit(exitCode)
 			}
-			
+
 			return nil
 		}
 		return fmt.Errorf("failed to execute docker command: %w", err)

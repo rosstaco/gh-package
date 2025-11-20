@@ -32,12 +32,12 @@ func ensureDockerAuth(requiresWrite bool) error {
 	if requiresWrite {
 		requiredScopes = "write:packages"
 	}
-	
+
 	// Check authentication and trigger login flow if needed
 	if err := ensureValidToken(ghHost, requiredScopes); err != nil {
 		return err
 	}
-	
+
 	// Get the token after ensuring authentication
 	token, _ := auth.TokenForHost(ghHost)
 
@@ -116,31 +116,31 @@ func getCurrentUser() (string, error) {
 // If not found or missing scopes, triggers the login flow.
 func ensureValidToken(hostname string, requiredScopes string) error {
 	token, tokenSource := auth.TokenForHost(hostname)
-	
+
 	if token == "" {
 		fmt.Fprintf(os.Stderr, "⚠️  No GitHub token found (source: %s)\n", tokenSource)
 		fmt.Fprintf(os.Stderr, "Starting authentication flow...\n\n")
-		
+
 		if err := loginFlow(hostname, requiredScopes); err != nil {
 			return fmt.Errorf("authentication failed: %w", err)
 		}
-		
+
 		fmt.Fprintf(os.Stderr, "✓ Authentication completed\n\n")
 		return nil
 	}
-	
+
 	// Check if token has required scopes
 	if !hasRequiredScopes(hostname, requiredScopes, token) {
 		fmt.Fprintf(os.Stderr, "⚠️  Token missing required scope: %s (source: %s)\n", requiredScopes, tokenSource)
 		fmt.Fprintf(os.Stderr, "Requesting additional permissions...\n\n")
-		
+
 		if err := loginFlow(hostname, requiredScopes); err != nil {
 			return fmt.Errorf("failed to refresh token with required scopes: %w", err)
 		}
-		
+
 		fmt.Fprintf(os.Stderr, "✓ Permissions updated\n\n")
 	}
-	
+
 	return nil
 }
 
@@ -154,18 +154,18 @@ func hasRequiredScopes(hostname string, requiredScopes string, token string) boo
 func loginFlow(hostname string, requiredScopes string) error {
 	cmdFactory := factory.New("gh-package")
 	loginCmd := login.NewCmdLogin(cmdFactory, nil)
-	
+
 	// Prevent Cobra from redefining the help command and clear any args
 	loginCmd.PersistentFlags().BoolP("help", "", false, "")
 	loginCmd.SetArgs([]string{})
-	
+
 	// Set the required scopes
 	flag := loginCmd.Flag("scopes")
 	flag.Value.Set(requiredScopes)
-	
+
 	// Set the hostname
 	flag = loginCmd.Flag("hostname")
 	flag.Value.Set(hostname)
-	
+
 	return loginCmd.Execute()
 }

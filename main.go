@@ -5,6 +5,8 @@ import (
 	"os"
 )
 
+var Version = "dev"
+
 func main() {
 	if len(os.Args) < 2 {
 		printUsage()
@@ -40,9 +42,8 @@ func main() {
 }
 
 func printUsage() {
-	fmt.Fprintf(os.Stderr, `gh-package - GitHub Container Registry authentication for containers
-
-Usage:
+	fmt.Fprintf(os.Stderr, "gh-package %s - GitHub Container Registry authentication for containers\n\n", Version)
+	fmt.Fprintf(os.Stderr, `Usage:
   gh package container <command> [args...]      Run container commands with automatic GHCR authentication
   gh package container mcp <image> [args...]    Run MCP server with automatic flags (--rm -i --init --pull always)
 

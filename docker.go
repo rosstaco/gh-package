@@ -32,13 +32,13 @@ func handleDockerCommand(args []string) error {
 		// Check if it's an exit error
 		if exitErr, ok := err.(*exec.ExitError); ok {
 			exitCode := exitErr.ExitCode()
-			
+
 			// Try to handle the failure with account switching
 			if err := handleDockerFailure(exitCode); err != nil {
 				// If handling fails or user doesn't switch, exit with original code
 				os.Exit(exitCode)
 			}
-			
+
 			// User switched accounts, suggest retry
 			return nil
 		}
